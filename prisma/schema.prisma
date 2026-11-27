@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  phone         String    @unique
+  passwordHash  String
+  isClient      Boolean   @default(true)
+  isProvider    Boolean   @default(false)
+  role          String    @default("USER") // USER, MODERATOR, ADMIN
+  status        String    @default("ACTIVE") // ACTIVE, SUSPENDED, BLOCKED
+  phoneVerified Boolean   @default(false)
+  emailVerified Boolean   @default(false)
+  otpCode       String?   // For contact verification simulation
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  profile             Profile?
+  postedTasks         Task[]            @relation("ClientTasks")
+  assignedTasks       Task[]            @relation("ProviderTasks")
+  applications        Application[]
+  sentMessages        Message[]         @relation("SentMessages")
+  receivedMessages    Message[]         @relation("ReceivedMessages")
+  reviewsGiven        Review[]          @relation("ReviewsGiven")
+  reviewsReceived     Review[]          @relation("ReviewsReceived")
+  disputesReported    Dispute[]         @relation("DisputesReported")
+  disputesAgainst     Dispute[]         @relation("DisputesAgainst")
+  moderatedDisputes   Dispute[]         @relation("ModeratedDisputes")
+  adminLogs           AdminAuditLog[]   @relation("AdminLogs")
+}
+
+model Profile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio                 String?
+  occupation          String?  // e.g. "College Student", "Electrician", "Courier", "Freelance Assistant"
+  categories          String   @default("[]") // JSON string of category slugs/names
+  area                String   @default("Addis Ababa") // Bole, Kirkos, Arada, Yeka, Nifas Silk, etc.
+  avatarUrl           String?
+  providerLevel       String   @default("NEW") // NEW, VERIFIED, EXPERIENCED, HIGHLY_RATED
+  verificationStatus  String   @default("UNVERIFIED") // UNVERIFIED, PENDING, VERIFIED, REJECTED
+  verificationDoc     String?  // Private reference for admin review
+  completedTasksCount Int      @default(0)
+  ratingAvg           Float    @default(0.0)
+  ratingCount         Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  nameAm      String   // Amharic localization
+  icon        String   // Icon name
+  description String
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Task {
+  id                 String        @id @default(cuid())
+  title              String
+  description        String
+  category           String
+  area               String        // Sub-city/area in Addis Ababa
+  deadline           DateTime?
+  budget             Float         // In ETB (Ethiopian Birr)
+  status             String        @default("OPEN") // DRAFT, OPEN, ASSIGNED, IN_PROGRESS, COMPLETION_REQUESTED, COMPLETED, CANCELLED, DISPUTED
+  attachmentUrl      String?
+  clientId           String
+  client             User          @relation("ClientTasks", fields: [clientId], references: [id])
+  selectedProviderId String?
+  selectedProvider   User?         @relation("ProviderTasks", fields: [selectedProviderId], references: [id])
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  applications       Application[]
+  messages           Message[]
+  reviews            Review[]
+  disputes           Dispute[]
+}
+
+model Application {
+  id           String   @id @default(cuid())
+  taskId       String
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  providerId   String
+  provider     User     @relation(fields: [providerId], references: [id])
+  message      String
+  availability String?  // e.g. "Today afternoon", "Tomorrow morning", "Immediate"
+  status       String   @default("PENDING") // PENDING, ACCEPTED, REJECTED, WITHDRAWN
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([taskId, providerId])
+}
+
+model Message {
+  id            String   @id @default(cuid())
+  taskId        String
+  task          Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  senderId      String
+  sender        User     @relation("SentMessages", fields: [senderId], references: [id])
+  receiverId    String
+  receiver      User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  content       String
+  attachmentUrl String?
+  isRead        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  taskId      String
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reviewerId  String
+  reviewer    User     @relation("ReviewsGiven", fields: [reviewerId], references: [id])
+  revieweeId  String
+  reviewee    User     @relation("ReviewsReceived", fields: [revieweeId], references: [id])
+  roleType    String   // CLIENT_TO_PROVIDER or PROVIDER_TO_CLIENT
+  rating      Int      // 1 to 5
+  comment     String?
+  isModerated Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@unique([taskId, reviewerId])
+}
+
+model Dispute {
+  id              String   @id @default(cuid())
+  taskId          String
+  task            Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reporterId      String
+  reporter        User     @relation("DisputesReported", fields: [reporterId], references: [id])
+  respondentId    String
+  respondent      User     @relation("DisputesAgainst", fields: [respondentId], references: [id])
+  reason          String
+  description     String?
+  status          String   @default("OPEN") // OPEN, UNDER_REVIEW, RESOLVED, DISMISSED
+  resolutionNotes String?
+  moderatorId     String?
+  moderator       User?    @relation("ModeratedDisputes", fields: [moderatorId], references: [id])
+  outcome         String?  // WARNING_ISSUED, REFUND_RECOMMENDED, NO_VIOLATION, SUSPENDED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  admin      User     @relation("AdminLogs", fields: [adminId], references: [id])
+  action     String   // VERIFY_PROVIDER, UPDATE_LEVEL, SUSPEND_USER, RESOLVE_DISPUTE, UPDATE_CATEGORY, ETC.
+  targetType String   // USER, TASK, DISPUTE, CATEGORY
+  targetId   String
+  reason     String?
+  details    String?  // JSON string
+  createdAt  DateTime @default(now())
+}
+
+model ProhibitedRule {
+  id          String   @id @default(cuid())
+  title       String
+  titleAm     String
+  description String
+  descriptionAm String
+  createdAt   DateTime @default(now())
+}
