@@ -1,8 +1,8 @@
 import { ImageResponse } from 'next/og';
 
 export const size = {
-  width: 32,
-  height: 32,
+  width: 33,
+  height: 33,
 };
 export const contentType = 'image/png';
 
