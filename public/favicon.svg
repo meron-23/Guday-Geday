@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="ggGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d"/>
+      <stop offset="100%" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#ggGrad)"/>
+  <text x="16" y="20" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="-0.5">GG</text>
+  <rect x="0" y="29" width="10.66" height="3" fill="#078930"/>
+  <rect x="10.66" y="29" width="10.66" height="3" fill="#FCDD09"/>
+  <rect x="21.32" y="29" width="10.68" height="3" fill="#DA121A"/>
+</svg>

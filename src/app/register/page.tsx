@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { TASK_CATEGORIES, ADDIS_ABABA_AREAS } from '@/lib/constants';
 import { ShieldCheck, UserPlus, Sparkles, AlertCircle } from 'lucide-react';
 
-export default function RegisterPage() {
+function RegisterContent() {
   const searchParams = useSearchParams();
   const defaultRole = searchParams.get('role') || 'CLIENT';
   const { login, t, language } = useAuth();
@@ -221,5 +221,19 @@ export default function RegisterPage() {
         </p>
       </form>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-20 text-center text-xs text-slate-500">
+          Loading registration...
+        </div>
+      }
+    >
+      <RegisterContent />
+    </Suspense>
   );
 }

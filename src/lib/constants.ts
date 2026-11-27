@@ -62,25 +62,36 @@ export const TASK_CATEGORIES = [
   }
 ];
 
-export const PROHIBITED_RULES = [
+export interface ProhibitedRuleItem {
+  title: string;
+  titleAm: string;
+  description: string;
+  descriptionAm: string;
+}
+
+export const PROHIBITED_RULES: ProhibitedRuleItem[] = [
   {
     title: "No Unlawful Document Procurement or Forgery",
     titleAm: "ህገ-ወጥ ሰነዶችን ማዘጋጀት ወይም ማጭበርበር በጥብቅ የተከለከለ ነው",
-    description: "Procuring fake government stamps, counterfeiting certificates, or bypassing statutory verification is strictly banned."
+    description: "Procuring fake government stamps, counterfeiting certificates, or bypassing statutory verification is strictly banned.",
+    descriptionAm: "የመንግስት ማህተም፣ ሀሰተኛ ሰነድ ማዘጋጀት ወይም ህጋዊ መስፈርቶችን ማለፍ በፍጹም አይፈቀድም።"
   },
   {
     title: "No Bribery or Official Impersonation",
     titleAm: "ጉቦ መስጠት ወይም የመንግስት ሰራተኛ መስሎ መቅረብ የተከለከለ ነው",
-    description: "Users cannot ask providers to bribe public officials or misrepresent identity in official proceedings."
+    description: "Users cannot ask providers to bribe public officials or misrepresent identity in official proceedings.",
+    descriptionAm: "በመንግስት መስሪያ ቤት ጉቦ መስጠት ወይም ሰራተኛ መስሎ ማጭበርበር አይፈቀድም።"
   },
   {
     title: "No Prohibited Substances or Dangerous Goods",
     titleAm: "የተከለከሉ እጾች ወይም አደገኛ ነገሮችን ማጓጓዝ የተከለከለ ነው",
-    description: "Transport of controlled narcotics, firearms, explosive materials, or contraband is illegal and immediately reported."
+    description: "Transport of controlled narcotics, firearms, explosive materials, or contraband is illegal and immediately reported.",
+    descriptionAm: "አደገኛ እጾች፣ የጦር መሳሪያዎች ወይም ህገ-ወጥ እቃዎችን ማስተላለፍ የተከለከለ ነው።"
   },
   {
     title: "Direct Physical Harassment or Surveillance Banned",
     titleAm: "ሰዎችን መከታተል፣ መሰለል ወይም ማስፈራራት የተከለከለ ነው",
-    description: "Stalking individuals, clandestine private spying, or aggressive debt collection is not permitted."
+    description: "Stalking individuals, clandestine private spying, or aggressive debt collection is not permitted.",
+    descriptionAm: "የሰዎችን ግላዊነት መንካት ወይም ማስፈራራት በህግ ያስቀጣል።"
   }
 ];

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -17,7 +17,7 @@ import {
   Tag
 } from 'lucide-react';
 
-export default function TasksPage() {
+function TasksContent() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const initialArea = searchParams.get('area') || 'all';
@@ -272,5 +272,19 @@ export default function TasksPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function TasksPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-20 text-center text-xs text-slate-500">
+          Loading errands...
+        </div>
+      }
+    >
+      <TasksContent />
+    </Suspense>
   );
 }
